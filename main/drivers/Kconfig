@@ -1,0 +1,2 @@
+orsource "./audio/Kconfig"
+orsource "./esp32c6_wifi/Kconfig"

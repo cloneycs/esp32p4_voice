@@ -1,0 +1,17 @@
+menu "ESP32P4 Speech Configuration"
+
+    orsource "$IDF_PATH/examples/common_components/env_caps/$IDF_TARGET/Kconfig.env_caps"
+
+    menu "Driver Configuration"
+
+        orsource "./drivers/Kconfig"
+
+    endmenu
+
+    menu "Modules Configuration"
+
+        
+
+    endmenu
+
+endmenu

@@ -1,0 +1,45 @@
+menu "ESP32C6 WiFi driver configuration"
+
+    config ESP32C6_WIFI_SDIO_CLK
+        int "ESP32C6 SDIO CLK number"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 18
+        help
+            ESP32C6 SDIO CLK number
+
+    config ESP32C6_WIFI_SDIO_CMD
+        int "ESP32C6 SDIO CMD number"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 19
+        help
+            ESP32C6 SDIO CMD number
+
+    config ESP32C6_WIFI_SDIO_D0
+        int "ESP32C6 SDIO D0 number"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 14
+        help
+            ESP32C6 SDIO D0 number
+
+    config ESP32C6_WIFI_SDIO_D1
+        int "ESP32C6 SDIO D1 number"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 15
+        help
+            ESP32C6 SDIO D1 number
+
+    config ESP32C6_WIFI_SDIO_D2
+        int "ESP32C6 SDIO D2 number"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 16
+        help
+            ESP32C6 SDIO D2 number
+
+    config ESP32C6_WIFI_SDIO_D3
+        int "ESP32C6 SDIO D3 number"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 17
+        help
+            ESP32C6 SDIO D3 number
+
+endmenu

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网络配置 - 语音助手</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #eef4f3;
+      --surface: #ffffff;
+      --text: #16302b;
+      --muted: #6c817c;
+      --accent: #087f6a;
+      --accent-soft: #dff4ee;
+      --success: #0a9b68;
+      --danger: #c74343;
+      --border: #dfe9e5;
+      --shadow: 0 18px 48px rgba(32, 72, 63, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(8, 127, 106, 0.16), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(240, 161, 26, 0.12), transparent 30%),
+        var(--background);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    .panel {
+      width: min(100%, 620px);
+      padding: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .network-state {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: #f3f7f6;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .state-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+
+    .state-dot.online {
+      background: var(--success);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 7vw, 42px);
+      letter-spacing: -0.04em;
+    }
+
+    .description {
+      margin: 12px 0 28px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .notice {
+      display: none;
+      margin-bottom: 22px;
+      padding: 14px 16px;
+      border: 1px solid #bce8d9;
+      border-radius: 14px;
+      color: #08654f;
+      background: #ebfaf5;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .notice.visible {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      height: 54px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      outline: none;
+      color: var(--text);
+      background: #fbfdfc;
+      font: inherit;
+      font-size: 16px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(8, 127, 106, 0.11);
+    }
+
+    input[type="password"] {
+      padding-right: 70px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--accent);
+      background: transparent;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .scan-panel {
+      margin-bottom: 24px;
+      padding: 18px;
+      border: 1px solid #d6ebe5;
+      border-radius: 19px;
+      background: linear-gradient(145deg, #f3fbf8, #f8fbfa);
+    }
+
+    .scan-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .scan-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 750;
+    }
+
+    .scan-subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .scan-button {
+      min-height: 40px;
+      flex: 0 0 auto;
+      padding: 0 14px;
+      border: 1px solid #b9ded3;
+      border-radius: 12px;
+      color: var(--accent);
+      background: white;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .scan-button:hover {
+      background: var(--accent-soft);
+    }
+
+    .scan-button:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+
+    .scan-message {
+      min-height: 20px;
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .scan-results {
+      display: grid;
+      max-height: 250px;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-y: auto;
+    }
+
+    .network-option {
+      display: flex;
+      width: 100%;
+      min-height: 54px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 13px;
+      border: 1px solid #e0ebe7;
+      border-radius: 13px;
+      color: var(--text);
+      background: white;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .network-option:hover,
+    .network-option.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(8, 127, 106, 0.09);
+    }
+
+    .network-name {
+      display: block;
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .network-meta {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .signal {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      height: 1px;
+      flex: 1;
+      background: var(--border);
+      content: "";
+    }
+
+    .submit {
+      width: 100%;
+      min-height: 56px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 16px;
+      color: white;
+      background: linear-gradient(135deg, #0a8f76, #056353);
+      box-shadow: 0 12px 28px rgba(8, 127, 106, 0.22);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .submit:hover {
+      transform: translateY(-2px);
+    }
+
+    .submit:disabled {
+      cursor: wait;
+      opacity: 0.7;
+      transform: none;
+    }
+
+    .security-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        align-items: start;
+        padding: 14px;
+      }
+
+      .panel {
+        padding: 22px;
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="topbar">
+      <a class="back" href="/">← 返回主页</a>
+      <div class="network-state">
+        <span id="state-dot" class="state-dot" aria-hidden="true"></span>
+        <span id="state-label">正在检测</span>
+      </div>
+    </div>
+
+    <p class="eyebrow">Wi-Fi Setup</p>
+    <h1>网络配置</h1>
+    <p class="description">
+      输入需要连接的 Wi-Fi 名称和密码。保存后设备将尝试连接该网络，
+      配置也会写入设备，供下次启动使用。
+    </p>
+
+    <div id="notice" class="notice" role="status"></div>
+
+    <form id="config-form" action="/config" method="post">
+      <section class="scan-panel" aria-labelledby="scan-title">
+        <div class="scan-head">
+          <div>
+            <h2 id="scan-title" class="scan-title">附近的 Wi-Fi</h2>
+            <p class="scan-subtitle">选择扫描结果，或在下方手动填写隐藏网络</p>
+          </div>
+          <button id="scan-button" class="scan-button" type="button">扫描网络</button>
+        </div>
+        <p id="scan-message" class="scan-message">点击“扫描网络”查找附近设备</p>
+        <div id="scan-results" class="scan-results" aria-live="polite"></div>
+      </section>
+
+      <div class="divider">手动输入</div>
+
+      <div class="field">
+        <label for="ssid">Wi-Fi 名称（SSID）</label>
+        <input id="ssid" name="ssid" type="text" maxlength="32"
+               autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="请输入无线网络名称" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Wi-Fi 密码</label>
+        <div class="input-wrap">
+          <input id="password" name="password" type="password" maxlength="64"
+                 autocomplete="new-password" placeholder="请输入无线网络密码">
+          <button id="toggle-password" class="toggle-password" type="button"
+                  aria-label="显示密码">显示</button>
+        </div>
+        <p class="hint">开放网络可留空；加密网络密码通常为 8 至 63 个字符。</p>
+      </div>
+
+      <button id="submit-button" class="submit" type="submit">保存并连接</button>
+    </form>
+
+    <p class="security-note">
+      配置通过设备本地网络传输，请仅在可信环境中操作。
+    </p>
+  </main>
+
+  <script>
+    const stateDot = document.getElementById("state-dot");
+    const stateLabel = document.getElementById("state-label");
+    const notice = document.getElementById("notice");
+    const form = document.getElementById("config-form");
+    const submitButton = document.getElementById("submit-button");
+    const ssidInput = document.getElementById("ssid");
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("toggle-password");
+    const scanButton = document.getElementById("scan-button");
+    const scanMessage = document.getElementById("scan-message");
+    const scanResults = document.getElementById("scan-results");
+
+    const stateLabels = {
+      starting: "正在启动",
+      initializing: "正在初始化",
+      idle: "等待连接",
+      connecting: "正在连接",
+      connected: "Wi-Fi 已连接",
+      disconnecting: "正在断开",
+      disconnected: "Wi-Fi 未连接",
+      scanning: "正在扫描",
+      scan_done: "扫描完成",
+      unknown: "状态未知"
+    };
+
+    async function refreshNetworkState() {
+      try {
+        const response = await fetch("/status", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        stateDot.classList.toggle("online", Boolean(data.wifi_connected));
+        stateLabel.textContent = stateLabels[data.state] || "状态未知";
+      } catch (error) {
+        stateDot.classList.remove("online");
+        stateLabel.textContent = "状态获取失败";
+      }
+    }
+
+    function signalLabel(rssi) {
+      if (rssi >= -55) {
+        return "▂▄▆█";
+      }
+      if (rssi >= -67) {
+        return "▂▄▆";
+      }
+      if (rssi >= -78) {
+        return "▂▄";
+      }
+      return "▂";
+    }
+
+    function selectNetwork(network, option) {
+      ssidInput.value = network.ssid;
+      passwordInput.focus();
+      scanResults.querySelectorAll(".network-option").forEach((item) => {
+        item.classList.toggle("selected", item === option);
+      });
+    }
+
+    function renderScanResults(networks) {
+      const uniqueNetworks = new Map();
+      networks.forEach((network) => {
+        const current = uniqueNetworks.get(network.ssid);
+        if (!current || network.rssi > current.rssi) {
+          uniqueNetworks.set(network.ssid, network);
+        }
+      });
+
+      const visibleNetworks = [...uniqueNetworks.values()]
+        .sort((left, right) => right.rssi - left.rssi);
+      scanResults.replaceChildren();
+
+      if (visibleNetworks.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "scan-message";
+        empty.textContent = "未发现可用网络，请在下方手动输入 SSID。";
+        scanResults.append(empty);
+        return;
+      }
+
+      visibleNetworks.forEach((network) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "network-option";
+
+        const info = document.createElement("span");
+        const name = document.createElement("span");
+        name.className = "network-name";
+        name.textContent = network.ssid;
+
+        const meta = document.createElement("span");
+        meta.className = "network-meta";
+        meta.textContent = `${network.secure ? "加密网络" : "开放网络"} · 信道 ${network.channel}`;
+        info.append(name, meta);
+
+        const signal = document.createElement("span");
+        signal.className = "signal";
+        signal.textContent = signalLabel(Number(network.rssi));
+        signal.title = `${network.rssi} dBm`;
+
+        option.append(info, signal);
+        option.addEventListener("click", () => selectNetwork(network, option));
+        scanResults.append(option);
+      });
+    }
+
+    async function scanNetworks() {
+      scanButton.disabled = true;
+      scanButton.textContent = "扫描中…";
+      scanMessage.textContent = "正在扫描附近 Wi-Fi，请稍候";
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 13000);
+
+      try {
+        const response = await fetch("/scan", {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || `HTTP ${response.status}`);
+        }
+        renderScanResults(data.networks || []);
+        scanMessage.textContent = data.count > 0
+          ? `扫描完成，共找到 ${data.count} 个网络，点击即可选择`
+          : "扫描完成，未发现可用网络";
+      } catch (error) {
+        scanResults.replaceChildren();
+        scanMessage.textContent = error.name === "AbortError"
+          ? "扫描超时，请重试或在下方手动输入"
+          : "扫描失败，请重试或在下方手动输入";
+        console.error(error);
+      } finally {
+        clearTimeout(timeout);
+        scanButton.disabled = false;
+        scanButton.textContent = "重新扫描";
+      }
+    }
+
+    togglePassword.addEventListener("click", () => {
+      const showPassword = passwordInput.type === "password";
+      passwordInput.type = showPassword ? "text" : "password";
+      togglePassword.textContent = showPassword ? "隐藏" : "显示";
+      togglePassword.setAttribute("aria-label", showPassword ? "隐藏密码" : "显示密码");
+    });
+
+    scanButton.addEventListener("click", scanNetworks);
+
+    form.addEventListener("submit", (event) => {
+      const ssid = ssidInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!ssid) {
+        event.preventDefault();
+        notice.textContent = "请输入 Wi-Fi 名称。";
+        notice.classList.add("visible");
+        return;
+      }
+
+      if (password.length > 0 && password.length < 8) {
+        event.preventDefault();
+        notice.textContent = "加密网络密码至少需要 8 个字符；开放网络请留空。";
+        notice.classList.add("visible");
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "正在保存…";
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("saved") === "1") {
+      notice.textContent = params.get("pending") === "1"
+        ? "网络配置已保存。当前连接状态不允许立即切换，请重启设备后生效。"
+        : "网络配置已保存，设备正在尝试连接。";
+      notice.classList.add("visible");
+      window.history.replaceState({}, "", "/config");
+    }
+
+    refreshNetworkState();
+    setInterval(refreshNetworkState, 3000);
+    scanNetworks();
+  </script>
+</body>
+</html>
