@@ -1,2 +1,0 @@
-websockets>=13,<17
-sounddevice>=0.5,<1
